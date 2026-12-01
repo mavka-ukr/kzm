@@ -18,7 +18,7 @@ CLANG_OPTIONS="-DKZ_MAVKY_VERSION=\"$BUILD_VERSION\" -DMAVKA_VERSION=\"$MAVKA_VE
 OPTIMIZATIONS_CFLAGS=""
 
 print_usage() {
-  echo "Usage: $0 <debug|release|debug-ar|release-ar|debug-so|release-so> <platform>"
+  echo "Usage: $0 <debug|release> <platform>"
   echo "Platforms: linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64, windows-x86_64, windows-aarch64, android-aarch64"
 }
 

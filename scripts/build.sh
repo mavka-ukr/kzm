@@ -5,6 +5,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$ROOT_DIR"
 
+source "$SCRIPT_DIR/build_deps.sh"
+
 PROGRAM_NAME="кзм"
 MAVKA_VERSION=$(cat мавка/ВЕРСІЯ)
 BUILD_VERSION=$(cat ВЕРСІЯ)
@@ -58,6 +60,7 @@ set_platform_vars() {
       TSIL_PLATFORM_FOLDER="лінукс-ай686"
       OUTFILENAME="$PROGRAM_NAME"
       extra_opts="-lm -ldl -lpthread"
+      setup_linux_libraries
       ;;
     linux-x86_64)
       BUILD_SYSTEM="linux"; BUILD_ARCH="x86_64"; COMMON_SYSTEM="cstd"
@@ -72,6 +75,7 @@ set_platform_vars() {
       TSIL_PLATFORM_FOLDER="лінукс-ікс86_64"
       OUTFILENAME="$PROGRAM_NAME"
       extra_opts="-lm -ldl -lpthread"
+      setup_linux_libraries
       ;;
     linux-aarch64)
       BUILD_SYSTEM="linux"; BUILD_ARCH="aarch64"; COMMON_SYSTEM="cstd"
@@ -86,6 +90,7 @@ set_platform_vars() {
       TSIL_PLATFORM_FOLDER="лінукс-аарч64"
       OUTFILENAME="$PROGRAM_NAME"
       extra_opts="-lm -ldl -lpthread $LDFLAGS"
+      setup_linux_libraries
       ;;
     macos-x86_64)
       if [ -z "$OSXCROSS_PATH" ]; then
@@ -201,10 +206,10 @@ if [ -z "$BUILD_MODE" ] || [ -z "$BUILD_PLATFORM" ]; then
   exit 1
 fi
 
-bash мавка/scripts/build.sh $BUILD_MODE-ar $BUILD_PLATFORM
-
 set_build_mode "$BUILD_MODE"
 set_platform_vars "$BUILD_PLATFORM"
+
+bash мавка/scripts/build.sh $BUILD_MODE-ar $BUILD_PLATFORM
 
 case "$BUILD_MODE" in
   debug)   TSIL_MODE="відлагодження" ;;

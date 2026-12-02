@@ -1,8 +1,11 @@
+#include <string.h>
 #include <uv.h>
+
+#include "../include/kz_mavky/kz_mavky.h"
 
 static void* каллок(size_t num, size_t size) {
   if (num == 0 || size == 0) {
-    return пристрій_мавки_виділити(0);
+    return pristriy_mavky_malloc(0);
   }
 
   if (num > SIZE_MAX / size) {
@@ -10,7 +13,7 @@ static void* каллок(size_t num, size_t size) {
   }
 
   size_t total = num * size;
-  void* ptr = пристрій_мавки_виділити(total);
+  void* ptr = pristriy_mavky_malloc(total);
 
   if (ptr != NULL) {
     unsigned char* byte_ptr = (unsigned char*)ptr;
@@ -52,7 +55,7 @@ static char* стрдуп(const char* s) {
     return NULL;
 
   size_t len = strlen(s) + 1;
-  char* dup = пристрій_мавки_виділити(len);
+  char* dup = pristriy_mavky_malloc(len);
 
   if (dup) {
     мемкоп(dup, s, len);

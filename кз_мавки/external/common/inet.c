@@ -1,5 +1,6 @@
 #include <uv.h>
-#include "mavka/biblioteka.h"
+
+#include "kz_mavky/biblioteka.h"
 #include "mavka/prystriy.h"
 
 // згенеровано glm-5.2
@@ -131,7 +132,7 @@ static void alloc_cb(uv_handle_t* handle,
                      size_t suggested_size,
                      uv_buf_t* buf) {
   (void)handle;
-  buf->base = (char*)пристрій_мавки_виділити(suggested_size);
+  buf->base = (char*)pristriy_mavky_malloc(suggested_size);
   buf->len = buf->base ? suggested_size : 0;
 }
 
@@ -140,7 +141,7 @@ static void maybe_destroy_server(MavkaServer* server) {
     if (server->on_destroy) {
       server->on_destroy(server->argument);
     }
-    пристрій_мавки_звільнити(server);
+    pristriy_mavky_free(server);
   }
 }
 
@@ -158,7 +159,7 @@ static void conn_close_cb(uv_handle_t* handle) {
   if (conn->on_conn_destroy) {
     conn->on_conn_destroy(conn->conn_argument);
   }
-  пристрій_мавки_звільнити(conn);
+  pristriy_mavky_free(conn);
 
   if (server) {
     maybe_destroy_server(server);
@@ -189,12 +190,12 @@ static void read_cb(uv_stream_t* stream, ssize_t nread, const uv_buf_t* buf) {
     } else if (conn->is_client && conn->client_on_data) {
       conn->client_on_data((адреса)conn, (п8*)buf->base, (природне)nread);
     } else {
-      пристрій_мавки_звільнити(buf->base);
+      pristriy_mavky_free(buf->base);
     }
   } else if (nread < 0) {
     uv_read_stop(stream);
     if (buf->base) {
-      пристрій_мавки_звільнити(buf->base);
+      pristriy_mavky_free(buf->base);
     }
 
     if (nread == UV_EOF) {
@@ -256,7 +257,7 @@ static void on_new_connection(uv_stream_t* server_handle, int status) {
   conn->state = CONN_STATE_CONNECTED;
 
   if (uv_tcp_init(uv_default_loop(), &conn->handle) != 0) {
-    пристрій_мавки_звільнити(conn);
+    pristriy_mavky_free(conn);
     return;
   }
   conn->handle.data = conn;
@@ -352,7 +353,7 @@ void бібліотека_мавки_інет_служити(
     if (server->on_destroy) {
       server->on_destroy(server->argument);
     }
-    пристрій_мавки_звільнити(server);
+    pristriy_mavky_free(server);
     return;
   }
 
@@ -494,7 +495,7 @@ void бібліотека_мавки_інет_підключитись(
     if (conn->on_conn_destroy) {
       conn->on_conn_destroy(conn->conn_argument);
     }
-    пристрій_мавки_звільнити(conn);
+    pristriy_mavky_free(conn);
     return;
   }
 
@@ -618,9 +619,9 @@ static void on_write_complete(uv_write_t* req, int status) {
   }
 
   if (wreq->buf.base) {
-    пристрій_мавки_звільнити(wreq->buf.base);
+    pristriy_mavky_free(wreq->buf.base);
   }
-  пристрій_мавки_звільнити(wreq);
+  pristriy_mavky_free(wreq);
 }
 
 логічне бібліотека_мавки_інет_звʼязок_надіслати(
@@ -651,9 +652,9 @@ static void on_write_complete(uv_write_t* req, int status) {
     return 0;
   }
 
-  char* data_copy = (char*)пристрій_мавки_виділити((size_t)розмір);
+  char* data_copy = (char*)pristriy_mavky_malloc((size_t)розмір);
   if (!data_copy) {
-    пристрій_мавки_звільнити(wreq);
+    pristriy_mavky_free(wreq);
     return 0;
   }
 
@@ -671,8 +672,8 @@ static void on_write_complete(uv_write_t* req, int status) {
                      on_write_complete);
   if (res != 0) {
     conn->active_writes--;
-    пристрій_мавки_звільнити(data_copy);
-    пристрій_мавки_звільнити(wreq);
+    pristriy_mavky_free(data_copy);
+    pristriy_mavky_free(wreq);
     return 0;
   }
 
@@ -704,7 +705,7 @@ void бібліотека_мавки_інет_звʼязок_закінчити(
   if (дані && розмір > 0) {
     MavkaWriteReq* wreq = (MavkaWriteReq*)каллок(1, sizeof(MavkaWriteReq));
     if (wreq) {
-      char* data_copy = (char*)пристрій_мавки_виділити((size_t)розмір);
+      char* data_copy = (char*)pristriy_mavky_malloc((size_t)розмір);
       if (data_copy) {
         мемкоп(data_copy, дані, (size_t)розмір);
         wreq->buf = uv_buf_init(data_copy, (unsigned int)розмір);
@@ -726,9 +727,9 @@ void бібліотека_мавки_інет_звʼязок_закінчити(
         }
 
         conn->active_writes--;
-        пристрій_мавки_звільнити(data_copy);
+        pristriy_mavky_free(data_copy);
       }
-      пристрій_мавки_звільнити(wreq);
+      pristriy_mavky_free(wreq);
     }
   }
 

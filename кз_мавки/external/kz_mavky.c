@@ -1,5 +1,5 @@
 #include "./include/kz_mavky/kz_mavky.h"
-#include <mavka/tsil.h>
+#include "mavka/tsil.h"
 
 static char* KZ_MAVKY_VERSION_STATIC = KZ_MAVKY_VERSION;
 

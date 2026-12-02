@@ -16,7 +16,7 @@ exe_link_opts=""
 
 TSIL="${TSIL:-ціль}"
 
-CLANG_OPTIONS="-DKZ_MAVKY_VERSION=\"$BUILD_VERSION\" -DMAVKA_VERSION=\"$MAVKA_VERSION\" -Iмавка/пристрій_мавки/external/include"
+CLANG_OPTIONS="-DKZ_MAVKY_VERSION=\"$BUILD_VERSION\" -DMAVKA_VERSION=\"$MAVKA_VERSION\" -Iкз_мавки/external/include -Iмавка/пристрій_мавки/external/include"
 OPTIMIZATIONS_CFLAGS=""
 
 print_usage() {

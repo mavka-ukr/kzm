@@ -1,4 +1,5 @@
 #include <curl/curl.h>
+#include <string.h>
 #include <uv.h>
 
 #include "../include/kz_mavky/kz_mavky.h"
@@ -20,15 +21,15 @@ typedef struct {
 } http_req_t;
 
 static void* my_malloc(size_t size) {
-  return пристрій_мавки_виділити(size);
+  return pristriy_mavky_malloc(size);
 }
 
 static void my_free(void* ptr) {
-  пристрій_мавки_звільнити(ptr);
+  pristriy_mavky_free(ptr);
 }
 
 static void* my_realloc(void* ptr, size_t size) {
-  return пристрій_мавки_перевиділити(ptr, size);
+  return pristriy_mavky_realloc(ptr, size);
 }
 
 static void* my_calloc(size_t count, size_t size) {
@@ -58,8 +59,8 @@ static size_t write_cb(char* ptr, size_t size, size_t nmemb, void* userdata) {
   http_req_t* hreq = (http_req_t*)userdata;
   size_t total = size * nmemb;
 
-  char* new_buf = пристрій_мавки_перевиділити(hreq->response_buffer,
-                                              hreq->response_len + total + 1);
+  char* new_buf = pristriy_mavky_realloc(hreq->response_buffer,
+                                         hreq->response_len + total + 1);
   if (!new_buf)
     return 0;
 
@@ -122,15 +123,15 @@ static void http_after_work_cb(uv_work_t* req, int status) {
                   hreq->response_len, hreq->user_arg);
   }
 
-  пристрій_мавки_звільнити(hreq->url);
-  пристрій_мавки_звільнити(hreq->method);
+  pristriy_mavky_free(hreq->url);
+  pristriy_mavky_free(hreq->method);
   if (hreq->payload)
-    пристрій_мавки_звільнити(hreq->payload);
+    pristriy_mavky_free(hreq->payload);
   if (hreq->content_type)
-    пристрій_мавки_звільнити(hreq->content_type);
+    pristriy_mavky_free(hreq->content_type);
   if (hreq->response_buffer)
-    пристрій_мавки_звільнити(hreq->response_buffer);
-  пристрій_мавки_звільнити(hreq);
+    pristriy_mavky_free(hreq->response_buffer);
+  pristriy_mavky_free(hreq);
 }
 
 static int http_request(uv_loop_t* loop,
@@ -162,7 +163,7 @@ void бібліотека_мавки_хттп_гет(п8* дані_урл,
                                природне розмір_урл,
                                БібліотекаМавкиХТТПВідклик відклик,
                                адреса аргумент) {
-  char* url = (char*)пристрій_мавки_виділити(розмір_урл + 1);
+  char* url = (char*)pristriy_mavky_malloc(розмір_урл + 1);
   if (!url)
     return;
 
@@ -173,5 +174,5 @@ void бібліотека_мавки_хттп_гет(п8* дані_урл,
 
   http_request(uv_default_loop(), "GET", url, NULL, NULL, відклик, аргумент);
 
-  пристрій_мавки_звільнити(url);
+  pristriy_mavky_free(url);
 }

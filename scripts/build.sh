@@ -110,6 +110,7 @@ set_platform_vars() {
       TSIL_PLATFORM_FOLDER="макос-ікс86_64"
       OUTFILENAME="$PROGRAM_NAME"
       extra_opts="-Wl,-export_dynamic -lm -lpthread"
+      setup_macos_libraries
       ;;
     macos-aarch64)
       if [ -z "$OSXCROSS_PATH" ]; then
@@ -129,6 +130,7 @@ set_platform_vars() {
       TSIL_PLATFORM_FOLDER="макос-аарч64"
       OUTFILENAME="$PROGRAM_NAME"
       extra_opts="-Wl,-export_dynamic -lm -lpthread"
+      setup_macos_libraries
       ;;
     windows-x86_64)
       if [ -z "$LLVM_MINGW_PATH" ]; then
@@ -150,6 +152,7 @@ set_platform_vars() {
       exe_link_opts="-static"
       extra_opts="-lws2_32 -liphlpapi -luserenv -ldbghelp -lole32 -lgdi32 -lcrypt32 -luser32"
       static_libs="scripts/icon.res"
+      setup_windows_libraries
       ;;
     windows-aarch64)
       if [ -z "$LLVM_MINGW_PATH" ]; then
@@ -171,6 +174,7 @@ set_platform_vars() {
       exe_link_opts="-static"
       extra_opts="-lws2_32 -liphlpapi -luserenv -ldbghelp -lole32 -lgdi32 -lcrypt32 -luser32"
       static_libs="scripts/icon.res"
+      setup_windows_libraries
       ;;
     android-aarch64)
       if [ -z "$ANDROID_NDK_HOME" ]; then
@@ -189,6 +193,7 @@ set_platform_vars() {
       TSIL_PLATFORM_FOLDER="андроїд-аарч64"
       OUTFILENAME="$PROGRAM_NAME"
       extra_opts="-ldl -lc -lm"
+      setup_linux_libraries
       ;;
     *)
       echo "Unsupported platform: $platform"
